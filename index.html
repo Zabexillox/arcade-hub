@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Arcade Hub — Telegram Mini App</title>
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
+  <style>
+    :root {
+      --bg: #0b0f19;
+      --card: #141b2d;
+      --accent: #38bdf8;
+      --gold: #facc15;
+      --text: #e2e8f0;
+      --muted: #94a3b8;
+    }
+    * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
+    body { margin: 0; background: var(--bg); color: var(--text); padding: 16px; }
+    header {
+      display: flex; justify-content: space-between; align-items: center;
+      background: var(--card); padding: 12px 16px; border-radius: 14px; margin-bottom: 14px;
+    }
+    .coins { font-weight: 700; color: var(--gold); }
+    .tabs { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 14px; }
+    button {
+      background: #1e293b; color: var(--text); border: 1px solid #334155;
+      padding: 9px 14px; border-radius: 10px; cursor: pointer; font-weight: 600;
+    }
+    button.active { background: var(--accent); color: #06101a; border-color: var(--accent); }
+    .panel {
+      display: none; background: var(--card); padding: 16px; border-radius: 14px;
+      border: 1px solid #243049;
+    }
+    .panel.active { display: block; }
+    .case-result {
+      margin-top: 12px; padding: 12px; border-radius: 10px;
+      background: #0d1322; border: 1px dashed var(--gold); min-height: 48px;
+    }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 10px; margin-top: 12px; }
+    .item { background: #0d1322; padding: 10px; border-radius: 10px; font-size: 14px; }
+  </style>
+</head>
+<body>
+  <header>
+    <div><strong>🎮 Arcade Hub</strong></div>
+    <div class="coins">🪙 <span id="coins">250</span></div>
+  </header>
+
+  <div class="tabs">
+    <button class="active" data-tab="clicker">Clicker</button>
+    <button data-tab="case">Case ochish</button>
+    <button data-tab="inventory">Inventar</button>
+  </div>
+
+  <section id="clicker" class="panel active">
+    <h3>Strategiya Clicker</h3>
+    <p style="color:var(--muted)">Bosib tanga yigʻing va avtomatik daromadni oshiring.</p>
+    <button id="tapBtn" style="font-size:18px; padding:14px 24px;">⚡ Bosish (+10)</button>
+    <button id="upgBtn">🏭 Zavod (+5/son, narxi 100)</button>
+    <p style="margin-top:12px;">Tezlik: <strong id="cps">0</strong> tanga/son</p>
+  </section>
+
+  <section id="case" class="panel">
+    <h3>Neon Case (150 🪙)</h3>
+    <p style="color:var(--muted)">Tasodifiy darajadagi sovgʻa tushadi.</p>
+    <button id="openCaseBtn">📦 Case ochish</button>
+    <div id="caseResult" class="case-result">Hali case ochilmadi.</div>
+  </section>
+
+  <section id="inventory" class="panel">
+    <h3>Inventar</h3>
+    <div id="invList" class="grid"></div>
+  </section>
+
+  <script>
+    const tg = window.Telegram && window.Telegram.WebApp;
+    if (tg) { tg.ready(); tg.expand(); }
+
+    const state = JSON.parse(localStorage.getItem("arcade_hub_v1") || "null") || {
+      coins: 250, cps: 0, upgradeCost: 100, inventory: []
+    };
+
+    function save() {
+      localStorage.setItem("arcade_hub_v1", JSON.stringify(state));
+      render();
+    }
+
+    function render() {
+      document.getElementById("coins").textContent = state.coins;
+      document.getElementById("cps").textContent = state.cps;
+      document.getElementById("upgBtn").textContent = `🏭 Zavod (+5/son, narxi ${state.upgradeCost})`;
+      const inv = document.getElementById("invList");
+      inv.innerHTML = state.inventory.length
+        ? state.inventory.map(x => `<div class="item">${x}</div>`).join("")
+        : `<div class="item" style="color:var(--muted)">Inventar boʻsh</div>`;
+    }
+
+    document.querySelectorAll(".tabs button").forEach(btn => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".tabs button").forEach(b => b.classList.remove("active"));
+        document.querySelectorAll(".panel").forEach(p => p.classList.remove("active"));
+        btn.classList.add("active");
+        document.getElementById(btn.dataset.tab).classList.add("active");
+      });
+    });
+
+    document.getElementById("tapBtn").addEventListener("click", () => {
+      state.coins += 10;
+      save();
+    });
+
+    document.getElementById("upgBtn").addEventListener("click", () => {
+      if (state.coins >= state.upgradeCost) {
+        state.coins -= state.upgradeCost;
+        state.cps += 5;
+        state.upgradeCost = Math.round(state.upgradeCost * 1.5);
+        save();
+      }
+    });
+
+    const drops = [
+      "Common: Temir qilich",
+      "Rare: Kiber qalqon",
+      "Epic: Plazma dron",
+      "Legendary: Yulduzli toj"
+    ];
+
+    document.getElementById("openCaseBtn").addEventListener("click", () => {
+      if (state.coins < 150) {
+        document.getElementById("caseResult").textContent = "Tanga yetarli emas (150 🪙 kerak).";
+        return;
+      }
+      state.coins -= 150;
+      const r = Math.random();
+      const item = r > 0.94 ? drops[3] : r > 0.78 ? drops[2] : r > 0.45 ? drops[1] : drops[0];
+      state.inventory.unshift(item);
+      document.getElementById("caseResult").textContent = `Tushdi: ${item}`;
+      save();
+    });
+
+    setInterval(() => {
+      if (state.cps > 0) {
+        state.coins += state.cps;
+        save();
+      }
+    }, 1000);
+
+    render();
+  </script>
+</body>
+</html>
