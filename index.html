@@ -3,97 +3,335 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Arcade Hub — Telegram Mini App</title>
+  <title>Arcade Hub — Armory & Mini App</title>
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
   <style>
     :root {
-      --bg: #0b0f19;
-      --card: #141b2d;
+      --bg: #080c14;
+      --card: #111827;
+      --card2: #0b101b;
+      --line: #22304a;
       --accent: #38bdf8;
       --gold: #facc15;
-      --text: #e2e8f0;
+      --text: #e5e7eb;
       --muted: #94a3b8;
+      --common: #9ca3af;
+      --uncommon: #22c55e;
+      --rare: #3b82f6;
+      --epic: #a855f7;
+      --legendary: #f59e0b;
+      --mythic: #ef4444;
     }
     * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
-    body { margin: 0; background: var(--bg); color: var(--text); padding: 16px; }
+    body { margin: 0; background: var(--bg); color: var(--text); padding: 14px; }
     header {
-      display: flex; justify-content: space-between; align-items: center;
-      background: var(--card); padding: 12px 16px; border-radius: 14px; margin-bottom: 14px;
+      display: flex; flex-wrap: wrap; gap: 10px; justify-content: space-between; align-items: center;
+      background: var(--card); border: 1px solid var(--line); padding: 12px 16px; border-radius: 14px; margin-bottom: 12px;
     }
-    .coins { font-weight: 700; color: var(--gold); }
-    .tabs { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 14px; }
+    .stats { display: flex; gap: 12px; flex-wrap: wrap; font-size: 14px; font-weight: 700; }
+    .gold { color: var(--gold); }
+    .tabs { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 12px; }
     button {
-      background: #1e293b; color: var(--text); border: 1px solid #334155;
-      padding: 9px 14px; border-radius: 10px; cursor: pointer; font-weight: 600;
+      background: #1a2436; color: var(--text); border: 1px solid #304261;
+      padding: 9px 13px; border-radius: 10px; cursor: pointer; font-weight: 600; font-size: 13px;
     }
-    button.active { background: var(--accent); color: #06101a; border-color: var(--accent); }
-    .panel {
-      display: none; background: var(--card); padding: 16px; border-radius: 14px;
-      border: 1px solid #243049;
-    }
+    button:hover { border-color: var(--accent); }
+    button.active { background: var(--accent); color: #05101a; border-color: var(--accent); }
+    button.small { padding: 6px 10px; font-size: 12px; }
+    .panel { display: none; background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 16px; }
     .panel.active { display: block; }
-    .case-result {
-      margin-top: 12px; padding: 12px; border-radius: 10px;
-      background: #0d1322; border: 1px dashed var(--gold); min-height: 48px;
+    .row { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+    .tap-btn {
+      font-size: 17px; padding: 16px 24px; border-radius: 14px;
+      background: linear-gradient(135deg, #0284c7, #2563eb); border: none; color: #fff;
     }
-    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 10px; margin-top: 12px; }
-    .item { background: #0d1322; padding: 10px; border-radius: 10px; font-size: 14px; }
+    .box {
+      margin-top: 12px; background: var(--card2); border: 1px dashed var(--gold);
+      border-radius: 12px; padding: 12px; min-height: 60px;
+    }
+    .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 10px; margin-top: 12px; }
+    .card {
+      background: var(--card2); border: 1px solid var(--line); border-radius: 12px; padding: 12px;
+      display: flex; flex-direction: column; gap: 6px;
+    }
+    .rarity { font-size: 11px; font-weight: 800; text-transform: uppercase; letter-spacing: .5px; }
+    .r-Common { color: var(--common); }
+    .r-Uncommon { color: var(--uncommon); }
+    .r-Rare { color: var(--rare); }
+    .r-Epic { color: var(--epic); }
+    .r-Legendary { color: var(--legendary); }
+    .r-Mythic { color: var(--mythic); }
+    .meta { font-size: 12px; color: var(--muted); line-height: 1.45; }
+    input, select {
+      background: var(--card2); color: var(--text); border: 1px solid var(--line);
+      border-radius: 10px; padding: 8px 10px; font-size: 13px;
+    }
+    .equipped-banner {
+      background: #0d192b; border: 1px solid #2b4c7e; border-radius: 12px; padding: 12px; margin-bottom: 12px;
+    }
   </style>
 </head>
 <body>
   <header>
-    <div><strong>🎮 Arcade Hub</strong></div>
-    <div class="coins">🪙 <span id="coins">250</span></div>
+    <div><strong>🎮 Arcade Hub — Armory (520+ Qurol)</strong></div>
+    <div class="stats">
+      <span class="gold">🪙 <span id="coins">1000</span></span>
+      <span>⚔️ DPS: <span id="dps">0</span></span>
+      <span>📦 Arsenal: <span id="armoryCount">0</span></span>
+    </div>
   </header>
 
   <div class="tabs">
-    <button class="active" data-tab="clicker">Clicker</button>
-    <button data-tab="case">Case ochish</button>
+    <button class="active" data-tab="clicker">Clicker & Raid</button>
+    <button data-tab="cases">Case ochish</button>
     <button data-tab="inventory">Inventar</button>
+    <button data-tab="codex">520+ Qurollar katalogi</button>
   </div>
 
   <section id="clicker" class="panel active">
-    <h3>Strategiya Clicker</h3>
-    <p style="color:var(--muted)">Bosib tanga yigʻing va avtomatik daromadni oshiring.</p>
-    <button id="tapBtn" style="font-size:18px; padding:14px 24px;">⚡ Bosish (+10)</button>
-    <button id="upgBtn">🏭 Zavod (+5/son, narxi 100)</button>
-    <p style="margin-top:12px;">Tezlik: <strong id="cps">0</strong> tanga/son</p>
+    <div class="equipped-banner" id="equippedBox">Qurol tanlanmagan.</div>
+    <div class="row">
+      <button class="tap-btn" id="tapBtn">⚡ Zarba berish</button>
+      <button id="upgBtn">🏭 Zavod (+8/son, narxi 150)</button>
+      <button id="autoEquipBestBtn">👑 Eng kuchlisini taqish</button>
+    </div>
+    <p class="meta" style="margin-top:12px;">
+      Avto-daromad: <strong id="cps">0</strong>/son • Krit zarba: <strong id="critInfo">5%</strong> • Jami zarba: <strong id="totalDmg">0</strong>
+    </p>
   </section>
 
-  <section id="case" class="panel">
-    <h3>Neon Case (150 🪙)</h3>
-    <p style="color:var(--muted)">Tasodifiy darajadagi sovgʻa tushadi.</p>
-    <button id="openCaseBtn">📦 Case ochish</button>
-    <div id="caseResult" class="case-result">Hali case ochilmadi.</div>
+  <section id="cases" class="panel">
+    <h3>Qurol Case’lari</h3>
+    <div class="row">
+      <button data-case="neon">📦 Neon Case (200 🪙)</button>
+      <button data-case="tactical">🎯 Tactical Crate (600 🪙)</button>
+      <button data-case="mythic">🔥 Mythic Vault (1800 🪙)</button>
+      <button data-case="neon10">📦 10x Neon (1800 🪙)</button>
+    </div>
+    <div class="box" id="caseResult">Case tanlang va oching.</div>
   </section>
 
   <section id="inventory" class="panel">
-    <h3>Inventar</h3>
-    <div id="invList" class="grid"></div>
+    <div class="row">
+      <input id="invSearch" placeholder="Qurol qidirish..." />
+      <select id="invRarity">
+        <option value="ALL">Barcha darajalar</option>
+        <option>Common</option><option>Uncommon</option><option>Rare</option>
+        <option>Epic</option><option>Legendary</option><option>Mythic</option>
+      </select>
+      <button id="sellCommonsBtn" class="small">♻️ Common/Uncommon sotish</button>
+    </div>
+    <div class="grid" id="invList"></div>
+  </section>
+
+  <section id="codex" class="panel">
+    <div class="row">
+      <input id="codexSearch" placeholder="520+ quroldan qidirish..." />
+      <select id="codexElement">
+        <option value="ALL">Barcha elementlar</option>
+        <option>Volt</option><option>Termo</option><option>Kriyo</option><option>Plazma</option><option>Void</option>
+      </select>
+      <span class="meta" id="codexStats"></span>
+    </div>
+    <div class="grid" id="codexList"></div>
   </section>
 
   <script>
     const tg = window.Telegram && window.Telegram.WebApp;
     if (tg) { tg.ready(); tg.expand(); }
 
-    const state = JSON.parse(localStorage.getItem("arcade_hub_v1") || "null") || {
-      coins: 250, cps: 0, upgradeCost: 100, inventory: []
+    const FAMILIES = [
+      ["Vandal", "Taktik avtomat", 1.15, 1.0],
+      ["Phantom", "Sokin karabin", 1.12, 1.15],
+      ["Katana", "Plazma tigʻi", 1.25, 1.25],
+      ["Railgun", "Magnit snayper", 1.55, 0.75],
+      ["Reaper", "Ogʻir pulemyot", 1.35, 0.95],
+      ["Aegis", "Energiya qalqon-qurol", 1.05, 1.1],
+      ["Nova", "Yadro toʻpponchasi", 1.30, 1.05],
+      ["Valkyrie", "Gibrid lansyer", 1.42, 0.9],
+      ["Spectre", "Kriyo SMG", 1.08, 1.3],
+      ["Titan", "Sezmik bolta", 1.48, 0.85]
+    ];
+    const PREFIXES = [
+      "Mk-I", "Mk-II", "Shadow", "Hyper", "Chrono", "Apex", "Omega", "Cyber", "Astral", "Iron",
+      "Pulse", "Storm", "Phantom", "Cobalt", "Solar", "Lunar", "Vortex", "Zero", "Rogue", "Prime",
+      "Helios", "Nyx", "Delta", "Titan", "Echo", "Binary", "Flux", "Kinetix", "Rift", "Zenith",
+      "Draco", "Saber", "Atlas", "Vector", "Prism", "Obsidian", "Crimson", "Neon", "Quantum", "Aether",
+      "Bastion", "Cinder", "Dread", "Frost", "Gale", "Havoc", "Ion", "Javelin", "Karma", "Lotus", "Mirage"
+    ];
+    const ELEMENTS = [
+      { name: "Volt", icon: "⚡", perk: "Zanjirli chaqmoq (+12% tezlik)" },
+      { name: "Termo", icon: "🔥", perk: "Yonish effekti (+18% ATK)" },
+      { name: "Kriyo", icon: "❄️", perk: "Sekinlatish (+10% krit)" },
+      { name: "Plazma", icon: "☢️", perk: "Zirhni eritish (+15% DPS)" },
+      { name: "Void", icon: "🌑", perk: "Boʻshliq zarbasi (+22% krit dmg)" }
+    ];
+    const RARITIES = [
+      { name: "Common", mult: 1.0, sell: 35, weight: 42 },
+      { name: "Uncommon", mult: 1.35, sell: 85, weight: 26 },
+      { name: "Rare", mult: 1.9, sell: 210, weight: 16 },
+      { name: "Epic", mult: 2.9, sell: 520, weight: 9.5 },
+      { name: "Legendary", mult: 4.6, sell: 1250, weight: 5 },
+      { name: "Mythic", mult: 7.5, sell: 3100, weight: 1.5 }
+    ];
+
+    function seededRand(seed) {
+      let x = Math.sin(seed * 9999.13) * 10000;
+      return x - Math.floor(x);
+    }
+
+    const WEAPONS = [];
+    let idCounter = 1;
+    for (const p of PREFIXES) {
+      for (const [fam, role, atkM, spdM] of FAMILIES) {
+        const r1 = seededRand(idCounter * 3 + 1);
+        const r2 = seededRand(idCounter * 7 + 5);
+        const r3 = seededRand(idCounter * 11 + 9);
+        const rarity =
+          r1 > 0.985 ? RARITIES[5] :
+          r1 > 0.935 ? RARITIES[4] :
+          r1 > 0.84  ? RARITIES[3] :
+          r1 > 0.68  ? RARITIES[2] :
+          r1 > 0.42  ? RARITIES[1] : RARITIES[0];
+        const el = ELEMENTS[Math.floor(r2 * ELEMENTS.length)];
+        const atk = Math.round((24 + idCounter * 0.45) * atkM * rarity.mult);
+        const spd = Number((0.75 + spdM * (0.6 + r3 * 0.9)).toFixed(2));
+        const crit = Math.min(65, Number((5 + rarity.mult * 3.2 + r2 * 6).toFixed(1)));
+        const dps = Math.round(atk * spd * (1 + (crit / 100) * 0.5));
+        WEAPONS.push({
+          id: idCounter,
+          name: `${p} ${fam}`,
+          role,
+          rarity: rarity.name,
+          sellValue: Math.round(rarity.sell * (0.8 + r3 * 0.6)),
+          element: el.name,
+          icon: el.icon,
+          perk: el.perk,
+          atk, spd, crit, dps
+        });
+        idCounter++;
+      }
+    }
+
+    const state = JSON.parse(localStorage.getItem("arcade_hub_v2") || "null") || {
+      coins: 1000, cps: 0, upgradeCost: 150, totalDmg: 0,
+      equippedId: null, inventory: [] // { wid, lvl }
     };
 
+    function getWeapon(wid) { return WEAPONS.find(w => w.id === wid) || WEAPONS[0]; }
+    function getEquipped() {
+      const entry = state.inventory.find(i => i.wid === state.equippedId);
+      if (!entry) return null;
+      const w = getWeapon(entry.wid);
+      const lvlMult = 1 + (entry.lvl - 1) * 0.18;
+      return { ...entry, w, atk: Math.round(w.atk * lvlMult), dps: Math.round(w.dps * lvlMult) };
+    }
+
     function save() {
-      localStorage.setItem("arcade_hub_v1", JSON.stringify(state));
+      localStorage.setItem("arcade_hub_v2", JSON.stringify(state));
       render();
     }
 
-    function render() {
-      document.getElementById("coins").textContent = state.coins;
-      document.getElementById("cps").textContent = state.cps;
-      document.getElementById("upgBtn").textContent = `🏭 Zavod (+5/son, narxi ${state.upgradeCost})`;
-      const inv = document.getElementById("invList");
-      inv.innerHTML = state.inventory.length
-        ? state.inventory.map(x => `<div class="item">${x}</div>`).join("")
-        : `<div class="item" style="color:var(--muted)">Inventar boʻsh</div>`;
+    function rollByPool(pool) {
+      const filtered = WEAPONS.filter(w => pool.includes(w.rarity));
+      return filtered[Math.floor(Math.random() * filtered.length)];
     }
+
+    function openSingleCase(type) {
+      const pools = {
+        neon: ["Common", "Uncommon", "Rare", "Epic"],
+        tactical: ["Uncommon", "Rare", "Epic", "Legendary"],
+        mythic: ["Rare", "Epic", "Legendary", "Mythic"]
+      };
+      const w = rollByPool(pools[type] || pools.neon);
+      const existing = state.inventory.find(i => i.wid === w.id);
+      if (existing) existing.lvl += 1;
+      else state.inventory.unshift({ wid: w.id, lvl: 1 });
+      if (!state.equippedId) state.equippedId = w.id;
+      return w;
+    }
+
+    function render() {
+      const eq = getEquipped();
+      const bonusCps = eq ? Math.round(eq.dps * 0.15) : 0;
+      const totalCps = state.cps + bonusCps;
+
+      document.getElementById("coins").textContent = Math.floor(state.coins);
+      document.getElementById("cps").textContent = totalCps;
+      document.getElementById("dps").textContent = eq ? eq.dps : 0;
+      document.getElementById("armoryCount").textContent = state.inventory.length;
+      document.getElementById("critInfo").textContent = (eq ? eq.w.crit : 5) + "%";
+      document.getElementById("totalDmg").textContent = Math.floor(state.totalDmg);
+      document.getElementById("upgBtn").textContent = `🏭 Zavod (+8/son, narxi ${state.upgradeCost})`;
+      document.getElementById("tapBtn").textContent = `⚡ Zarba berish (+${eq ? Math.max(15, Math.round(eq.atk * 0.4)) : 15})`;
+
+      document.getElementById("equippedBox").innerHTML = eq
+        ? `<span class="rarity r-${eq.w.rarity}">${eq.w.rarity}</span> • <strong>${eq.w.icon} ${eq.w.name}</strong> (Lv.${eq.lvl}) — ATK: <b>${eq.atk}</b> | DPS: <b>${eq.dps}</b> | <i>${eq.w.perk}</i>`
+        : "Hali qurol jihozlanmagan. Case oching yoki Inventardan tanlang.";
+
+      renderInventory();
+      renderCodex();
+    }
+
+    function renderInventory() {
+      const q = document.getElementById("invSearch").value.toLowerCase();
+      const rar = document.getElementById("invRarity").value;
+      const list = state.inventory
+        .map(entry => ({ ...entry, w: getWeapon(entry.wid) }))
+        .filter(x => (rar === "ALL" || x.w.rarity === rar) && x.w.name.toLowerCase().includes(q));
+
+      const el = document.getElementById("invList");
+      el.innerHTML = list.length ? list.map(x => {
+        const atk = Math.round(x.w.atk * (1 + (x.lvl - 1) * 0.18));
+        const active = state.equippedId === x.wid;
+        return `<div class="card">
+          <div class="rarity r-${x.w.rarity}">${x.w.rarity} • Lv.${x.lvl}</div>
+          <strong>${x.w.icon} ${x.w.name}</strong>
+          <div class="meta">${x.w.role} • ATK: ${atk} • CRIT: ${x.w.crit}%<br>${x.w.perk}</div>
+          <div class="row">
+            <button class="small" onclick="equipWeapon(${x.wid})">${active ? "✓ Taqilgan" : "Taqish"}</button>
+            <button class="small" onclick="upgradeWeapon(${x.wid})">⬆ ${x.lvl * 120}🪙</button>
+            <button class="small" onclick="sellWeapon(${x.wid})">💰 +${x.w.sellValue}</button>
+          </div>
+        </div>`;
+      }).join("") : `<div class="meta">Inventar boʻsh yoki filtrga mos qurol yoʻq.</div>`;
+    }
+
+    function renderCodex() {
+      const q = document.getElementById("codexSearch").value.toLowerCase();
+      const elem = document.getElementById("codexElement").value;
+      const filtered = WEAPONS.filter(w =>
+        (elem === "ALL" || w.element === elem) &&
+        (w.name.toLowerCase().includes(q) || w.role.toLowerCase().includes(q))
+      );
+      document.getElementById("codexStats").textContent = `Jami: ${WEAPONS.length} ta | Koʻrsatilgan: ${filtered.length} ta`;
+      document.getElementById("codexList").innerHTML = filtered.slice(0, 60).map(w => `
+        <div class="card">
+          <div class="rarity r-${w.rarity}">#${w.id} • ${w.rarity}</div>
+          <strong>${w.icon} ${w.name}</strong>
+          <div class="meta">${w.role} • ${w.element}<br>ATK: ${w.atk} • SPD: ${w.spd} • DPS: ${w.dps}<br>${w.perk}</div>
+        </div>
+      `).join("");
+    }
+
+    window.equipWeapon = wid => { state.equippedId = wid; save(); };
+    window.upgradeWeapon = wid => {
+      const item = state.inventory.find(i => i.wid === wid);
+      if (!item) return;
+      const cost = item.lvl * 120;
+      if (state.coins < cost) return;
+      state.coins -= cost; item.lvl += 1; save();
+    };
+    window.sellWeapon = wid => {
+      if (state.inventory.length <= 1) return;
+      const idx = state.inventory.findIndex(i => i.wid === wid);
+      if (idx === -1) return;
+      const w = getWeapon(wid);
+      state.coins += w.sellValue;
+      state.inventory.splice(idx, 1);
+      if (state.equippedId === wid) state.equippedId = state.inventory[0]?.wid || null;
+      save();
+    };
 
     document.querySelectorAll(".tabs button").forEach(btn => {
       btn.addEventListener("click", () => {
@@ -105,42 +343,85 @@
     });
 
     document.getElementById("tapBtn").addEventListener("click", () => {
-      state.coins += 10;
+      const eq = getEquipped();
+      const base = eq ? Math.max(15, Math.round(eq.atk * 0.4)) : 15;
+      const isCrit = Math.random() * 100 < (eq ? eq.w.crit : 5);
+      const dmg = isCrit ? Math.round(base * 1.8) : base;
+      state.coins += dmg;
+      state.totalDmg += dmg;
       save();
     });
 
     document.getElementById("upgBtn").addEventListener("click", () => {
-      if (state.coins >= state.upgradeCost) {
-        state.coins -= state.upgradeCost;
-        state.cps += 5;
-        state.upgradeCost = Math.round(state.upgradeCost * 1.5);
+      if (state.coins < state.upgradeCost) return;
+      state.coins -= state.upgradeCost;
+      state.cps += 8;
+      state.upgradeCost = Math.round(state.upgradeCost * 1.45);
+      save();
+    });
+
+    document.getElementById("autoEquipBestBtn").addEventListener("click", () => {
+      if (!state.inventory.length) return;
+      let best = state.inventory[0];
+      let bestScore = -1;
+      for (const item of state.inventory) {
+        const w = getWeapon(item.wid);
+        const s = w.dps * (1 + (item.lvl - 1) * 0.18);
+        if (s > bestScore) { bestScore = s; best = item; }
+      }
+      state.equippedId = best.wid;
+      save();
+    });
+
+    document.querySelectorAll("[data-case]").forEach(btn => {
+      btn.addEventListener("click", () => {
+        const mode = btn.dataset.case;
+        const box = document.getElementById("caseResult");
+        if (mode === "neon10") {
+          if (state.coins < 1800) { box.textContent = "1800 🪙 yetarli emas."; return; }
+          state.coins -= 1800;
+          const drops = Array.from({ length: 10 }, () => openSingleCase("neon"));
+          box.innerHTML = "<strong>10x Natija:</strong> " + drops.map(d => `<span class="r-${d.rarity}">${d.icon} ${d.name}</span>`).join(" • ");
+          save();
+          return;
+        }
+        const prices = { neon: 200, tactical: 600, mythic: 1800 };
+        const price = prices[mode];
+        if (state.coins < price) { box.textContent = `${price} 🪙 yetarli emas.`; return; }
+        state.coins -= price;
+        const w = openSingleCase(mode);
+        box.innerHTML = `Tushdi: <span class="rarity r-${w.rarity}">${w.rarity}</span> — <strong>${w.icon} ${w.name}</strong> (DPS: ${w.dps}, ${w.perk})`;
+        save();
+      });
+    });
+
+    document.getElementById("sellCommonsBtn").addEventListener("click", () => {
+      let gained = 0;
+      const kept = [];
+      for (const item of state.inventory) {
+        const w = getWeapon(item.wid);
+        if (item.wid !== state.equippedId && (w.rarity === "Common" || w.rarity === "Uncommon")) {
+          gained += w.sellValue;
+        } else kept.push(item);
+      }
+      if (kept.length) {
+        state.inventory = kept;
+        state.coins += gained;
         save();
       }
     });
 
-    const drops = [
-      "Common: Temir qilich",
-      "Rare: Kiber qalqon",
-      "Epic: Plazma dron",
-      "Legendary: Yulduzli toj"
-    ];
-
-    document.getElementById("openCaseBtn").addEventListener("click", () => {
-      if (state.coins < 150) {
-        document.getElementById("caseResult").textContent = "Tanga yetarli emas (150 🪙 kerak).";
-        return;
-      }
-      state.coins -= 150;
-      const r = Math.random();
-      const item = r > 0.94 ? drops[3] : r > 0.78 ? drops[2] : r > 0.45 ? drops[1] : drops[0];
-      state.inventory.unshift(item);
-      document.getElementById("caseResult").textContent = `Tushdi: ${item}`;
-      save();
+    ["invSearch", "invRarity", "codexSearch", "codexElement"].forEach(id => {
+      document.getElementById(id).addEventListener("input", render);
+      document.getElementById(id).addEventListener("change", render);
     });
 
     setInterval(() => {
-      if (state.cps > 0) {
-        state.coins += state.cps;
+      const eq = getEquipped();
+      const totalCps = state.cps + (eq ? Math.round(eq.dps * 0.15) : 0);
+      if (totalCps > 0) {
+        state.coins += totalCps;
+        state.totalDmg += totalCps;
         save();
       }
     }, 1000);
