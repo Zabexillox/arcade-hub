@@ -3,430 +3,601 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Arcade Hub — Armory & Mini App</title>
+  <title>Arcade Hub v2.0 — Mega RPG Mini App</title>
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
   <style>
     :root {
-      --bg: #080c14;
-      --card: #111827;
-      --card2: #0b101b;
-      --line: #22304a;
+      --bg: #070b14;
+      --panel: #0f172a;
+      --panel-2: #162038;
+      --line: #263554;
+      --text: #e2e8f0;
+      --muted: #94a3b8;
       --accent: #38bdf8;
       --gold: #facc15;
-      --text: #e5e7eb;
-      --muted: #94a3b8;
-      --common: #9ca3af;
-      --uncommon: #22c55e;
-      --rare: #3b82f6;
-      --epic: #a855f7;
-      --legendary: #f59e0b;
-      --mythic: #ef4444;
+      --ok: #22c55e;
+      --danger: #ef4444;
+      --r-Common: #94a3b8;
+      --r-Uncommon: #22c55e;
+      --r-Rare: #38bdf8;
+      --r-Epic: #a855f7;
+      --r-Legendary: #f97316;
+      --r-Mythic: #f43f5e;
     }
-    * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
-    body { margin: 0; background: var(--bg); color: var(--text); padding: 14px; }
-    header {
-      display: flex; flex-wrap: wrap; gap: 10px; justify-content: space-between; align-items: center;
-      background: var(--card); border: 1px solid var(--line); padding: 12px 16px; border-radius: 14px; margin-bottom: 12px;
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      background: radial-gradient(circle at top, #101c36, var(--bg) 55%);
+      color: var(--text);
+      padding: 12px;
     }
-    .stats { display: flex; gap: 12px; flex-wrap: wrap; font-size: 14px; font-weight: 700; }
+    .app { max-width: 1120px; margin: 0 auto; }
+    .topbar {
+      display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: space-between;
+      background: var(--panel); border: 1px solid var(--line); border-radius: 14px; padding: 12px 14px;
+      margin-bottom: 12px;
+    }
+    .brand { font-weight: 800; font-size: 18px; letter-spacing: .3px; }
+    .stats { display: flex; flex-wrap: wrap; gap: 12px; font-size: 13px; font-weight: 700; }
+    .pill { background: var(--panel-2); border: 1px solid var(--line); padding: 6px 10px; border-radius: 999px; }
     .gold { color: var(--gold); }
-    .tabs { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 12px; }
+    .accent { color: var(--accent); }
+    .tabs { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
     button {
-      background: #1a2436; color: var(--text); border: 1px solid #304261;
-      padding: 9px 13px; border-radius: 10px; cursor: pointer; font-weight: 600; font-size: 13px;
+      background: var(--panel-2); color: var(--text); border: 1px solid var(--line);
+      border-radius: 10px; padding: 8px 12px; font-weight: 700; cursor: pointer; font-size: 13px;
     }
     button:hover { border-color: var(--accent); }
-    button.active { background: var(--accent); color: #05101a; border-color: var(--accent); }
-    button.small { padding: 6px 10px; font-size: 12px; }
-    .panel { display: none; background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 16px; }
-    .panel.active { display: block; }
-    .row { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
-    .tap-btn {
-      font-size: 17px; padding: 16px 24px; border-radius: 14px;
-      background: linear-gradient(135deg, #0284c7, #2563eb); border: none; color: #fff;
-    }
-    .box {
-      margin-top: 12px; background: var(--card2); border: 1px dashed var(--gold);
-      border-radius: 12px; padding: 12px; min-height: 60px;
-    }
-    .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 10px; margin-top: 12px; }
+    button.active { background: var(--accent); color: #05101d; border-color: var(--accent); }
+    button.primary { background: linear-gradient(90deg, #0284c7, #38bdf8); color: #04101c; border: none; }
+    button.gold-btn { background: linear-gradient(90deg, #eab308, #facc15); color: #1a1200; border: none; }
+    .grid-2 { display: grid; grid-template-columns: 1.1fr .9fr; gap: 12px; }
+    @media (max-width: 860px) { .grid-2 { grid-template-columns: 1fr; } }
     .card {
-      background: var(--card2); border: 1px solid var(--line); border-radius: 12px; padding: 12px;
+      background: var(--panel); border: 1px solid var(--line); border-radius: 14px; padding: 14px;
+      margin-bottom: 12px;
+    }
+    .panel { display: none; }
+    .panel.active { display: block; }
+    .hp-bar { width: 100%; height: 14px; background: #060a12; border-radius: 999px; overflow: hidden; border: 1px solid var(--line); }
+    .hp-fill { height: 100%; background: linear-gradient(90deg, #ef4444, #f97316); transition: width .15s; }
+    .arena-box {
+      display: flex; gap: 14px; align-items: center; flex-wrap: wrap;
+      background: var(--panel-2); border: 1px solid var(--line); border-radius: 12px; padding: 12px;
+    }
+    canvas#battleCanvas { background: #060b16; border: 1px solid var(--line); border-radius: 12px; }
+    .loadout-grid {
+      display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 8px;
+      margin-top: 10px;
+    }
+    .slot {
+      background: var(--panel-2); border: 1px solid var(--line); border-radius: 10px; padding: 8px;
+      font-size: 12px; display: flex; flex-direction: column; gap: 4px;
+    }
+    .list { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 8px; margin-top: 10px; }
+    .w-card {
+      background: var(--panel-2); border: 1px solid var(--line); border-radius: 10px; padding: 10px; font-size: 12px;
       display: flex; flex-direction: column; gap: 6px;
     }
-    .rarity { font-size: 11px; font-weight: 800; text-transform: uppercase; letter-spacing: .5px; }
-    .r-Common { color: var(--common); }
-    .r-Uncommon { color: var(--uncommon); }
-    .r-Rare { color: var(--rare); }
-    .r-Epic { color: var(--epic); }
-    .r-Legendary { color: var(--legendary); }
-    .r-Mythic { color: var(--mythic); }
-    .meta { font-size: 12px; color: var(--muted); line-height: 1.45; }
+    .r-Common { color: var(--r-Common); }
+    .r-Uncommon { color: var(--r-Uncommon); }
+    .r-Rare { color: var(--r-Rare); }
+    .r-Epic { color: var(--r-Epic); }
+    .r-Legendary { color: var(--r-Legendary); }
+    .r-Mythic { color: var(--r-Mythic); }
+    .row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
     input, select {
-      background: var(--card2); color: var(--text); border: 1px solid var(--line);
-      border-radius: 10px; padding: 8px 10px; font-size: 13px;
+      background: var(--panel-2); color: var(--text); border: 1px solid var(--line);
+      border-radius: 8px; padding: 7px 10px; font-size: 13px;
     }
-    .equipped-banner {
-      background: #0d192b; border: 1px solid #2b4c7e; border-radius: 12px; padding: 12px; margin-bottom: 12px;
-    }
+    .muted { color: var(--muted); font-size: 12px; }
+    .log { font-size: 12px; color: var(--accent); min-height: 20px; margin-top: 8px; }
   </style>
 </head>
 <body>
-  <header>
-    <div><strong>🎮 Arcade Hub — Armory (520+ Qurol)</strong></div>
+<div class="app">
+  <div class="topbar">
+    <div class="brand">⚔️ Arcade Hub v2.0 <span class="muted">10,000+ Qurol • 36 Loadout • Raid</span></div>
     <div class="stats">
-      <span class="gold">🪙 <span id="coins">1000</span></span>
-      <span>⚔️ DPS: <span id="dps">0</span></span>
-      <span>📦 Arsenal: <span id="armoryCount">0</span></span>
+      <div class="pill gold">🪙 <span id="uiCoins">0</span></div>
+      <div class="pill accent">⚡ DPS: <span id="uiDps">0</span></div>
+      <div class="pill">🔥 Sinergiya: <span id="uiSynergy">1.00x</span></div>
+      <div class="pill">♻️ Prestige: <span id="uiPrestige">0</span></div>
     </div>
-  </header>
-
-  <div class="tabs">
-    <button class="active" data-tab="clicker">Clicker & Raid</button>
-    <button data-tab="cases">Case ochish</button>
-    <button data-tab="inventory">Inventar</button>
-    <button data-tab="codex">520+ Qurollar katalogi</button>
   </div>
 
-  <section id="clicker" class="panel active">
-    <div class="equipped-banner" id="equippedBox">Qurol tanlanmagan.</div>
-    <div class="row">
-      <button class="tap-btn" id="tapBtn">⚡ Zarba berish</button>
-      <button id="upgBtn">🏭 Zavod (+8/son, narxi 150)</button>
-      <button id="autoEquipBestBtn">👑 Eng kuchlisini taqish</button>
-    </div>
-    <p class="meta" style="margin-top:12px;">
-      Avto-daromad: <strong id="cps">0</strong>/son • Krit zarba: <strong id="critInfo">5%</strong> • Jami zarba: <strong id="totalDmg">0</strong>
-    </p>
-  </section>
+  <div class="tabs">
+    <button class="active" data-tab="raid">Boss Raid</button>
+    <button data-tab="loadout">Loadout (36 Slot)</button>
+    <button data-tab="cases">Keyslar (1x / 10x)</button>
+    <button data-tab="armory">Armory (10,000+)</button>
+    <button data-tab="monsters">Maxluqlar (111B+)</button>
+    <button data-tab="prestige">Prestige & Saqlash</button>
+  </div>
 
-  <section id="cases" class="panel">
-    <h3>Qurol Case’lari</h3>
-    <div class="row">
-      <button data-case="neon">📦 Neon Case (200 🪙)</button>
-      <button data-case="tactical">🎯 Tactical Crate (600 🪙)</button>
-      <button data-case="mythic">🔥 Mythic Vault (1800 🪙)</button>
-      <button data-case="neon10">📦 10x Neon (1800 🪙)</button>
-    </div>
-    <div class="box" id="caseResult">Case tanlang va oching.</div>
-  </section>
-
-  <section id="inventory" class="panel">
-    <div class="row">
-      <input id="invSearch" placeholder="Qurol qidirish..." />
-      <select id="invRarity">
-        <option value="ALL">Barcha darajalar</option>
-        <option>Common</option><option>Uncommon</option><option>Rare</option>
-        <option>Epic</option><option>Legendary</option><option>Mythic</option>
-      </select>
-      <button id="sellCommonsBtn" class="small">♻️ Common/Uncommon sotish</button>
-    </div>
-    <div class="grid" id="invList"></div>
-  </section>
-
-  <section id="codex" class="panel">
-    <div class="row">
-      <input id="codexSearch" placeholder="520+ quroldan qidirish..." />
-      <select id="codexElement">
-        <option value="ALL">Barcha elementlar</option>
-        <option>Volt</option><option>Termo</option><option>Kriyo</option><option>Plazma</option><option>Void</option>
-      </select>
-      <span class="meta" id="codexStats"></span>
-    </div>
-    <div class="grid" id="codexList"></div>
-  </section>
-
-  <script>
-    const tg = window.Telegram && window.Telegram.WebApp;
-    if (tg) { tg.ready(); tg.expand(); }
-
-    const FAMILIES = [
-      ["Vandal", "Taktik avtomat", 1.15, 1.0],
-      ["Phantom", "Sokin karabin", 1.12, 1.15],
-      ["Katana", "Plazma tigʻi", 1.25, 1.25],
-      ["Railgun", "Magnit snayper", 1.55, 0.75],
-      ["Reaper", "Ogʻir pulemyot", 1.35, 0.95],
-      ["Aegis", "Energiya qalqon-qurol", 1.05, 1.1],
-      ["Nova", "Yadro toʻpponchasi", 1.30, 1.05],
-      ["Valkyrie", "Gibrid lansyer", 1.42, 0.9],
-      ["Spectre", "Kriyo SMG", 1.08, 1.3],
-      ["Titan", "Sezmik bolta", 1.48, 0.85]
-    ];
-    const PREFIXES = [
-      "Mk-I", "Mk-II", "Shadow", "Hyper", "Chrono", "Apex", "Omega", "Cyber", "Astral", "Iron",
-      "Pulse", "Storm", "Phantom", "Cobalt", "Solar", "Lunar", "Vortex", "Zero", "Rogue", "Prime",
-      "Helios", "Nyx", "Delta", "Titan", "Echo", "Binary", "Flux", "Kinetix", "Rift", "Zenith",
-      "Draco", "Saber", "Atlas", "Vector", "Prism", "Obsidian", "Crimson", "Neon", "Quantum", "Aether",
-      "Bastion", "Cinder", "Dread", "Frost", "Gale", "Havoc", "Ion", "Javelin", "Karma", "Lotus", "Mirage"
-    ];
-    const ELEMENTS = [
-      { name: "Volt", icon: "⚡", perk: "Zanjirli chaqmoq (+12% tezlik)" },
-      { name: "Termo", icon: "🔥", perk: "Yonish effekti (+18% ATK)" },
-      { name: "Kriyo", icon: "❄️", perk: "Sekinlatish (+10% krit)" },
-      { name: "Plazma", icon: "☢️", perk: "Zirhni eritish (+15% DPS)" },
-      { name: "Void", icon: "🌑", perk: "Boʻshliq zarbasi (+22% krit dmg)" }
-    ];
-    const RARITIES = [
-      { name: "Common", mult: 1.0, sell: 35, weight: 42 },
-      { name: "Uncommon", mult: 1.35, sell: 85, weight: 26 },
-      { name: "Rare", mult: 1.9, sell: 210, weight: 16 },
-      { name: "Epic", mult: 2.9, sell: 520, weight: 9.5 },
-      { name: "Legendary", mult: 4.6, sell: 1250, weight: 5 },
-      { name: "Mythic", mult: 7.5, sell: 3100, weight: 1.5 }
-    ];
-
-    function seededRand(seed) {
-      let x = Math.sin(seed * 9999.13) * 10000;
-      return x - Math.floor(x);
-    }
-
-    const WEAPONS = [];
-    let idCounter = 1;
-    for (const p of PREFIXES) {
-      for (const [fam, role, atkM, spdM] of FAMILIES) {
-        const r1 = seededRand(idCounter * 3 + 1);
-        const r2 = seededRand(idCounter * 7 + 5);
-        const r3 = seededRand(idCounter * 11 + 9);
-        const rarity =
-          r1 > 0.985 ? RARITIES[5] :
-          r1 > 0.935 ? RARITIES[4] :
-          r1 > 0.84  ? RARITIES[3] :
-          r1 > 0.68  ? RARITIES[2] :
-          r1 > 0.42  ? RARITIES[1] : RARITIES[0];
-        const el = ELEMENTS[Math.floor(r2 * ELEMENTS.length)];
-        const atk = Math.round((24 + idCounter * 0.45) * atkM * rarity.mult);
-        const spd = Number((0.75 + spdM * (0.6 + r3 * 0.9)).toFixed(2));
-        const crit = Math.min(65, Number((5 + rarity.mult * 3.2 + r2 * 6).toFixed(1)));
-        const dps = Math.round(atk * spd * (1 + (crit / 100) * 0.5));
-        WEAPONS.push({
-          id: idCounter,
-          name: `${p} ${fam}`,
-          role,
-          rarity: rarity.name,
-          sellValue: Math.round(rarity.sell * (0.8 + r3 * 0.6)),
-          element: el.name,
-          icon: el.icon,
-          perk: el.perk,
-          atk, spd, crit, dps
-        });
-        idCounter++;
-      }
-    }
-
-    const state = JSON.parse(localStorage.getItem("arcade_hub_v2") || "null") || {
-      coins: 1000, cps: 0, upgradeCost: 150, totalDmg: 0,
-      equippedId: null, inventory: [] // { wid, lvl }
-    };
-
-    function getWeapon(wid) { return WEAPONS.find(w => w.id === wid) || WEAPONS[0]; }
-    function getEquipped() {
-      const entry = state.inventory.find(i => i.wid === state.equippedId);
-      if (!entry) return null;
-      const w = getWeapon(entry.wid);
-      const lvlMult = 1 + (entry.lvl - 1) * 0.18;
-      return { ...entry, w, atk: Math.round(w.atk * lvlMult), dps: Math.round(w.dps * lvlMult) };
-    }
-
-    function save() {
-      localStorage.setItem("arcade_hub_v2", JSON.stringify(state));
-      render();
-    }
-
-    function rollByPool(pool) {
-      const filtered = WEAPONS.filter(w => pool.includes(w.rarity));
-      return filtered[Math.floor(Math.random() * filtered.length)];
-    }
-
-    function openSingleCase(type) {
-      const pools = {
-        neon: ["Common", "Uncommon", "Rare", "Epic"],
-        tactical: ["Uncommon", "Rare", "Epic", "Legendary"],
-        mythic: ["Rare", "Epic", "Legendary", "Mythic"]
-      };
-      const w = rollByPool(pools[type] || pools.neon);
-      const existing = state.inventory.find(i => i.wid === w.id);
-      if (existing) existing.lvl += 1;
-      else state.inventory.unshift({ wid: w.id, lvl: 1 });
-      if (!state.equippedId) state.equippedId = w.id;
-      return w;
-    }
-
-    function render() {
-      const eq = getEquipped();
-      const bonusCps = eq ? Math.round(eq.dps * 0.15) : 0;
-      const totalCps = state.cps + bonusCps;
-
-      document.getElementById("coins").textContent = Math.floor(state.coins);
-      document.getElementById("cps").textContent = totalCps;
-      document.getElementById("dps").textContent = eq ? eq.dps : 0;
-      document.getElementById("armoryCount").textContent = state.inventory.length;
-      document.getElementById("critInfo").textContent = (eq ? eq.w.crit : 5) + "%";
-      document.getElementById("totalDmg").textContent = Math.floor(state.totalDmg);
-      document.getElementById("upgBtn").textContent = `🏭 Zavod (+8/son, narxi ${state.upgradeCost})`;
-      document.getElementById("tapBtn").textContent = `⚡ Zarba berish (+${eq ? Math.max(15, Math.round(eq.atk * 0.4)) : 15})`;
-
-      document.getElementById("equippedBox").innerHTML = eq
-        ? `<span class="rarity r-${eq.w.rarity}">${eq.w.rarity}</span> • <strong>${eq.w.icon} ${eq.w.name}</strong> (Lv.${eq.lvl}) — ATK: <b>${eq.atk}</b> | DPS: <b>${eq.dps}</b> | <i>${eq.w.perk}</i>`
-        : "Hali qurol jihozlanmagan. Case oching yoki Inventardan tanlang.";
-
-      renderInventory();
-      renderCodex();
-    }
-
-    function renderInventory() {
-      const q = document.getElementById("invSearch").value.toLowerCase();
-      const rar = document.getElementById("invRarity").value;
-      const list = state.inventory
-        .map(entry => ({ ...entry, w: getWeapon(entry.wid) }))
-        .filter(x => (rar === "ALL" || x.w.rarity === rar) && x.w.name.toLowerCase().includes(q));
-
-      const el = document.getElementById("invList");
-      el.innerHTML = list.length ? list.map(x => {
-        const atk = Math.round(x.w.atk * (1 + (x.lvl - 1) * 0.18));
-        const active = state.equippedId === x.wid;
-        return `<div class="card">
-          <div class="rarity r-${x.w.rarity}">${x.w.rarity} • Lv.${x.lvl}</div>
-          <strong>${x.w.icon} ${x.w.name}</strong>
-          <div class="meta">${x.w.role} • ATK: ${atk} • CRIT: ${x.w.crit}%<br>${x.w.perk}</div>
-          <div class="row">
-            <button class="small" onclick="equipWeapon(${x.wid})">${active ? "✓ Taqilgan" : "Taqish"}</button>
-            <button class="small" onclick="upgradeWeapon(${x.wid})">⬆ ${x.lvl * 120}🪙</button>
-            <button class="small" onclick="sellWeapon(${x.wid})">💰 +${x.w.sellValue}</button>
+  <!-- RAID -->
+  <section id="tab-raid" class="panel active">
+    <div class="grid-2">
+      <div class="card">
+        <div class="row" style="justify-content:space-between">
+          <div>
+            <strong id="bossName">Boss</strong>
+            <div class="muted" id="bossMeta">Seed #1</div>
           </div>
-        </div>`;
-      }).join("") : `<div class="meta">Inventar boʻsh yoki filtrga mos qurol yoʻq.</div>`;
-    }
-
-    function renderCodex() {
-      const q = document.getElementById("codexSearch").value.toLowerCase();
-      const elem = document.getElementById("codexElement").value;
-      const filtered = WEAPONS.filter(w =>
-        (elem === "ALL" || w.element === elem) &&
-        (w.name.toLowerCase().includes(q) || w.role.toLowerCase().includes(q))
-      );
-      document.getElementById("codexStats").textContent = `Jami: ${WEAPONS.length} ta | Koʻrsatilgan: ${filtered.length} ta`;
-      document.getElementById("codexList").innerHTML = filtered.slice(0, 60).map(w => `
-        <div class="card">
-          <div class="rarity r-${w.rarity}">#${w.id} • ${w.rarity}</div>
-          <strong>${w.icon} ${w.name}</strong>
-          <div class="meta">${w.role} • ${w.element}<br>ATK: ${w.atk} • SPD: ${w.spd} • DPS: ${w.dps}<br>${w.perk}</div>
+          <div class="row">
+            <button id="prevBossBtn">◀ Oldingi</button>
+            <button id="nextBossBtn">Keyingi ▶</button>
+          </div>
         </div>
-      `).join("");
+        <div style="margin:10px 0" class="hp-bar"><div id="bossHpFill" class="hp-fill" style="width:100%"></div></div>
+        <div class="muted" id="bossHpText">HP: 0 / 0</div>
+        <div class="arena-box" style="margin-top:10px">
+          <canvas id="battleCanvas" width="240" height="160"></canvas>
+          <div style="flex:1; min-width:180px">
+            <button class="primary" id="attackBtn" style="width:100%; padding:14px; font-size:15px">💥 ZARBA BERISH (Click)</button>
+            <div class="row" style="margin-top:8px">
+              <button id="autoEquipBtn">✨ Auto-Best 36</button>
+              <button id="upgradeClickBtn">⬆️ Click (+)</button>
+            </div>
+            <div class="log" id="battleLog">Tayyor!</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <strong>Faol 36-Qurolli Arsenal Xulosasi</strong>
+        <p class="muted">36 ta slotdagi qurollarning umumiy DPS’i va bir xil elementlar sinergiyasi avtomatik hisoblanadi.</p>
+        <div id="elementSummary" class="row"></div>
+        <hr style="border-color:var(--line); margin:12px 0">
+        <div class="muted">Tezkor harakat:</div>
+        <div class="row" style="margin-top:6px">
+          <button class="gold-btn" id="quickCase1">🎁 1x Case (250)</button>
+          <button class="gold-btn" id="quickCase10">🎁 10x Case (2200)</button>
+          <button id="sellJunkBtn">💰 Common/Uncommon sotish</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- LOADOUT -->
+  <section id="tab-loadout" class="panel">
+    <div class="card">
+      <div class="row" style="justify-content:space-between">
+        <strong>36 Slotli Loadout</strong>
+        <div class="row">
+          <button id="autoFillLoadoutBtn">✨ Eng kuchli 36 ta qurolni qoʻy</button>
+          <button id="clearLoadoutBtn">✖ Boʻshatish</button>
+        </div>
+      </div>
+      <div id="loadoutGrid" class="loadout-grid"></div>
+    </div>
+  </section>
+
+  <!-- CASES -->
+  <section id="tab-cases" class="panel">
+    <div class="card">
+      <strong>Keys Ochish</strong>
+      <div class="row" style="margin-top:10px">
+        <select id="caseTier">
+          <option value="iron">Iron Case (250)</option>
+          <option value="neon">Neon Case (750)</option>
+          <option value="mythic">Mythic Vault (2500)</option>
+        </select>
+        <button class="gold-btn" id="open1Btn">1x Ochish</button>
+        <button class="gold-btn" id="open10Btn">10x Ochish</button>
+      </div>
+      <div id="caseResult" class="list"></div>
+    </div>
+  </section>
+
+  <!-- ARMORY -->
+  <section id="tab-armory" class="panel">
+    <div class="card">
+      <div class="row">
+        <input id="armorySearch" placeholder="ID yoki nom (mas: 4210, Plasma)..." />
+        <select id="armoryRarity">
+          <option value="">Barcha daraja</option>
+          <option>Common</option><option>Uncommon</option><option>Rare</option>
+          <option>Epic</option><option>Legendary</option><option>Mythic</option>
+        </select>
+        <button id="armoryGoBtn">Qidirish</button>
+      </div>
+      <div id="armoryList" class="list"></div>
+    </div>
+  </section>
+
+  <!-- MONSTERS -->
+  <section id="tab-monsters" class="panel">
+    <div class="card">
+      <strong>111,111,000,000+ Seed Maxluqlar Brauzeri</strong>
+      <div class="row" style="margin-top:8px">
+        <input id="monsterSeedInput" type="number" value="111111000001" style="width:220px" />
+        <button id="jumpMonsterBtn">Shu maxluqqa oʻtish</button>
+      </div>
+      <div id="monsterList" class="list"></div>
+    </div>
+  </section>
+
+  <!-- PRESTIGE -->
+  <section id="tab-prestige" class="panel">
+    <div class="card">
+      <strong>Prestige & Maʼlumotlar</strong>
+      <p class="muted">Prestige qilsangiz tanga/inventar yangilanadi, lekin har bir Prestige umumiy zarbani +35% oshiradi.</p>
+      <div class="row">
+        <button class="primary" id="doPrestigeBtn">♻️ Prestige qilish</button>
+        <button id="exportSaveBtn">📋 Save nusxalash</button>
+        <button id="resetSaveBtn" style="border-color:var(--danger); color:#fca5a5">🗑 Toʻliq reset</button>
+      </div>
+      <div class="log" id="saveLog"></div>
+    </div>
+  </section>
+</div>
+
+<script>
+(() => {
+  const tg = window.Telegram?.WebApp;
+  if (tg) { tg.ready(); tg.expand(); }
+
+  const TOTAL_WEAPONS = 10500;
+  const LOADOUT_SLOTS = 36;
+  const MONSTER_BASE = 111111000000n;
+  const ELEMENTS = ["Fire", "Ice", "Volt", "Void", "Solar"];
+  const ELE_ICON = { Fire: "🔥", Ice: "❄️", Volt: "⚡", Void: "🌑", Solar: "☀️" };
+  const FAMILIES = ["Blade", "Reaper", "Lance", "Cannon", "Orb", "Katana", "Glaive", "Railgun", "Scythe", "Aegis"];
+  const PREFIXES = ["Crimson", "Astral", "Quantum", "Phantom", "Titan", "Chrono", "Obsidian", "Hyper", "Valkyrie", "Omega"];
+  const RARITIES = [
+    { name: "Common", mult: 1, weight: 45 },
+    { name: "Uncommon", mult: 1.6, weight: 26 },
+    { name: "Rare", mult: 2.7, weight: 15 },
+    { name: "Epic", mult: 4.5, weight: 8.5 },
+    { name: "Legendary", mult: 8.2, weight: 4 },
+    { name: "Mythic", mult: 16, weight: 1.5 }
+  ];
+
+  function mulberry32(a) {
+    return function() {
+      let t = a += 0x6D2B79F5;
+      t = Math.imul(t ^ t >>> 15, t | 1);
+      t ^= t + Math.imul(t ^ t >>> 7, t | 61);
+      return ((t ^ t >>> 14) >>> 0) / 4294967296;
+    };
+  }
+
+  function getWeapon(id) {
+    const safeId = ((Number(id) - 1) % TOTAL_WEAPONS + TOTAL_WEAPONS) % TOTAL_WEAPONS + 1;
+    const rng = mulberry32(safeId * 2654435761);
+    const rRoll = rng() * 100;
+    let acc = 0, rarity = RARITIES[0];
+    for (const r of RARITIES) { acc += r.weight; if (rRoll <= acc) { rarity = r; break; } }
+    const family = FAMILIES[Math.floor(rng() * FAMILIES.length)];
+    const prefix = PREFIXES[Math.floor(rng() * PREFIXES.length)];
+    const element = ELEMENTS[Math.floor(rng() * ELEMENTS.length)];
+    const baseDps = Math.round((25 + safeId * 0.45) * rarity.mult * (0.85 + rng() * 0.4));
+    const value = Math.round(baseDps * 1.8);
+    return { id: safeId, name: `${prefix} ${family} #${safeId}`, rarity: rarity.name, element, dps: baseDps, value };
+  }
+
+  function getMonster(indexBig) {
+    const idx = BigInt(indexBig) < 1n ? 1n : BigInt(indexBig);
+    const seedNum = Number(idx % 2147483647n) + 1;
+    const rng = mulberry32(seedNum * 1103515245);
+    const titles = ["Wyrm", "Golem", "Wraith", "Colossus", "Leviathan", "Archon", "Hydra", "Specter"];
+    const adj = ["Abyssal", "Cinder", "Frost", "Storm", "Dread", "Starborn"];
+    const element = ELEMENTS[Math.floor(rng() * ELEMENTS.length)];
+    const name = `${adj[Math.floor(rng() * adj.length)]} ${titles[Math.floor(rng() * titles.length)]}`;
+    const maxHp = Math.round(400 * Math.pow(1.065, Number(idx % 90n)) * (1 + Number(idx / 10000n)));
+    const reward = Math.round(maxHp * 0.22);
+    return { index: idx, seed: MONSTER_BASE + idx, name, element, maxHp, reward };
+  }
+
+  const DEFAULT_STATE = {
+    coins: 1200,
+    clickPower: 35,
+    prestige: 0,
+    bossIndex: 1,
+    bossHp: 400,
+    loadout: Array(LOADOUT_SLOTS).fill(null),
+    inventory: [1, 2, 3, 15, 77, 300]
+  };
+
+  let state = loadState();
+  function loadState() {
+    try {
+      const raw = JSON.parse(localStorage.getItem("arcade_hub_v2_save") || "null");
+      if (!raw) return structuredClone(DEFAULT_STATE);
+      return { ...structuredClone(DEFAULT_STATE), ...raw, loadout: Array.isArray(raw.loadout) && raw.loadout.length === LOADOUT_SLOTS ? raw.loadout : Array(LOADOUT_SLOTS).fill(null) };
+    } catch { return structuredClone(DEFAULT_STATE); }
+  }
+  function saveState() { localStorage.setItem("arcade_hub_v2_save", JSON.stringify(state)); }
+
+  function calcStats() {
+    const counts = {};
+    let weaponDps = 0;
+    for (const id of state.loadout) {
+      if (!id) continue;
+      const w = getWeapon(id);
+      weaponDps += w.dps;
+      counts[w.element] = (counts[w.element] || 0) + 1;
+    }
+    const maxSame = Math.max(0, ...Object.values(counts));
+    const synergy = 1 + maxSame * 0.03 + state.prestige * 0.35;
+    const totalDps = Math.round((weaponDps + state.clickPower * 2) * synergy);
+    return { weaponDps, totalDps, synergy, counts };
+  }
+
+  function svgBadge(w) {
+    const colorMap = { Fire: "#ef4444", Ice: "#38bdf8", Volt: "#facc15", Void: "#a855f7", Solar: "#fb923c" };
+    const c = colorMap[w.element] || "#38bdf8";
+    return `<svg width="28" height="28" viewBox="0 0 28 28"><rect rx="6" width="28" height="28" fill="#0b1324" stroke="${c}" stroke-width="2"/><polygon points="14,4 24,14 14,24 4,14" fill="${c}" opacity=".85"/></svg>`;
+  }
+
+  const canvas = document.getElementById("battleCanvas");
+  const ctx = canvas.getContext("2d");
+  let hitFlash = 0;
+  function drawBattle(boss) {
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    ctx.fillStyle = "#0b1529";
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+    const pulse = hitFlash > 0 ? 1.14 : 1;
+    ctx.save();
+    ctx.translate(120, 82);
+    ctx.scale(pulse, pulse);
+    ctx.beginPath();
+    ctx.arc(0, 0, 38, 0, Math.PI * 2);
+    ctx.fillStyle = hitFlash > 0 ? "#f43f5e" : "#1e293b";
+    ctx.fill();
+    ctx.lineWidth = 3;
+    ctx.strokeStyle = "#38bdf8";
+    ctx.stroke();
+    ctx.fillStyle = "#fff";
+    ctx.font = "bold 20px sans-serif";
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    ctx.fillText(ELE_ICON[boss.element] || "👾", 0, 0);
+    ctx.restore();
+    if (hitFlash > 0) hitFlash--;
+  }
+
+  function render() {
+    const stats = calcStats();
+    const boss = getMonster(state.bossIndex);
+    if (state.bossHp <= 0 || state.bossHp > boss.maxHp) state.bossHp = boss.maxHp;
+
+    document.getElementById("uiCoins").textContent = Math.floor(state.coins).toLocaleString();
+    document.getElementById("uiDps").textContent = stats.totalDps.toLocaleString();
+    document.getElementById("uiSynergy").textContent = stats.synergy.toFixed(2) + "x";
+    document.getElementById("uiPrestige").textContent = state.prestige;
+
+    document.getElementById("bossName").textContent = `${ELE_ICON[boss.element]} ${boss.name} (${boss.element})`;
+    document.getElementById("bossMeta").textContent = `Boss #${boss.index} • Seed: ${boss.seed.toString()}`;
+    document.getElementById("bossHpText").textContent = `HP: ${Math.max(0, Math.floor(state.bossHp)).toLocaleString()} / ${boss.maxHp.toLocaleString()}`;
+    document.getElementById("bossHpFill").style.width = `${Math.max(0, (state.bossHp / boss.maxHp) * 100)}%`;
+
+    document.getElementById("elementSummary").innerHTML = ELEMENTS.map(el =>
+      `<span class="pill">${ELE_ICON[el]} ${el}: <strong>${stats.counts[el] || 0}</strong></span>`
+    ).join("");
+
+    // Loadout
+    const lg = document.getElementById("loadoutGrid");
+    lg.innerHTML = "";
+    for (let i = 0; i < LOADOUT_SLOTS; i++) {
+      const id = state.loadout[i];
+      const slot = document.createElement("div");
+      slot.className = "slot";
+      if (!id) {
+        slot.innerHTML = `<span class="muted">Slot #${i + 1} (Boʻsh)</span>`;
+      } else {
+        const w = getWeapon(id);
+        slot.innerHTML = `<div class="row">${svgBadge(w)}<strong class="r-${w.rarity}">${w.name}</strong></div>
+          <span class="muted">${ELE_ICON[w.element]} DPS ${w.dps}</span>
+          <button data-unslot="${i}">Olib tashlash</button>`;
+      }
+      lg.appendChild(slot);
     }
 
-    window.equipWeapon = wid => { state.equippedId = wid; save(); };
-    window.upgradeWeapon = wid => {
-      const item = state.inventory.find(i => i.wid === wid);
-      if (!item) return;
-      const cost = item.lvl * 120;
-      if (state.coins < cost) return;
-      state.coins -= cost; item.lvl += 1; save();
-    };
-    window.sellWeapon = wid => {
-      if (state.inventory.length <= 1) return;
-      const idx = state.inventory.findIndex(i => i.wid === wid);
-      if (idx === -1) return;
-      const w = getWeapon(wid);
-      state.coins += w.sellValue;
-      state.inventory.splice(idx, 1);
-      if (state.equippedId === wid) state.equippedId = state.inventory[0]?.wid || null;
-      save();
-    };
+    drawBattle(boss);
+    saveState();
+  }
 
-    document.querySelectorAll(".tabs button").forEach(btn => {
-      btn.addEventListener("click", () => {
-        document.querySelectorAll(".tabs button").forEach(b => b.classList.remove("active"));
-        document.querySelectorAll(".panel").forEach(p => p.classList.remove("active"));
-        btn.classList.add("active");
-        document.getElementById(btn.dataset.tab).classList.add("active");
-      });
-    });
-
-    document.getElementById("tapBtn").addEventListener("click", () => {
-      const eq = getEquipped();
-      const base = eq ? Math.max(15, Math.round(eq.atk * 0.4)) : 15;
-      const isCrit = Math.random() * 100 < (eq ? eq.w.crit : 5);
-      const dmg = isCrit ? Math.round(base * 1.8) : base;
-      state.coins += dmg;
-      state.totalDmg += dmg;
-      save();
-    });
-
-    document.getElementById("upgBtn").addEventListener("click", () => {
-      if (state.coins < state.upgradeCost) return;
-      state.coins -= state.upgradeCost;
-      state.cps += 8;
-      state.upgradeCost = Math.round(state.upgradeCost * 1.45);
-      save();
-    });
-
-    document.getElementById("autoEquipBestBtn").addEventListener("click", () => {
-      if (!state.inventory.length) return;
-      let best = state.inventory[0];
-      let bestScore = -1;
-      for (const item of state.inventory) {
-        const w = getWeapon(item.wid);
-        const s = w.dps * (1 + (item.lvl - 1) * 0.18);
-        if (s > bestScore) { bestScore = s; best = item; }
-      }
-      state.equippedId = best.wid;
-      save();
-    });
-
-    document.querySelectorAll("[data-case]").forEach(btn => {
-      btn.addEventListener("click", () => {
-        const mode = btn.dataset.case;
-        const box = document.getElementById("caseResult");
-        if (mode === "neon10") {
-          if (state.coins < 1800) { box.textContent = "1800 🪙 yetarli emas."; return; }
-          state.coins -= 1800;
-          const drops = Array.from({ length: 10 }, () => openSingleCase("neon"));
-          box.innerHTML = "<strong>10x Natija:</strong> " + drops.map(d => `<span class="r-${d.rarity}">${d.icon} ${d.name}</span>`).join(" • ");
-          save();
-          return;
-        }
-        const prices = { neon: 200, tactical: 600, mythic: 1800 };
-        const price = prices[mode];
-        if (state.coins < price) { box.textContent = `${price} 🪙 yetarli emas.`; return; }
-        state.coins -= price;
-        const w = openSingleCase(mode);
-        box.innerHTML = `Tushdi: <span class="rarity r-${w.rarity}">${w.rarity}</span> — <strong>${w.icon} ${w.name}</strong> (DPS: ${w.dps}, ${w.perk})`;
-        save();
-      });
-    });
-
-    document.getElementById("sellCommonsBtn").addEventListener("click", () => {
-      let gained = 0;
-      const kept = [];
-      for (const item of state.inventory) {
-        const w = getWeapon(item.wid);
-        if (item.wid !== state.equippedId && (w.rarity === "Common" || w.rarity === "Uncommon")) {
-          gained += w.sellValue;
-        } else kept.push(item);
-      }
-      if (kept.length) {
-        state.inventory = kept;
-        state.coins += gained;
-        save();
-      }
-    });
-
-    ["invSearch", "invRarity", "codexSearch", "codexElement"].forEach(id => {
-      document.getElementById(id).addEventListener("input", render);
-      document.getElementById(id).addEventListener("change", render);
-    });
-
-    setInterval(() => {
-      const eq = getEquipped();
-      const totalCps = state.cps + (eq ? Math.round(eq.dps * 0.15) : 0);
-      if (totalCps > 0) {
-        state.coins += totalCps;
-        state.totalDmg += totalCps;
-        save();
-      }
-    }, 1000);
-
+  function dealDamage(dmg, source = "Click") {
+    const boss = getMonster(state.bossIndex);
+    const crit = Math.random() < 0.18;
+    const finalDmg = Math.round(dmg * (crit ? 1.85 : 1));
+    state.bossHp -= finalDmg;
+    hitFlash = 4;
+    const log = document.getElementById("battleLog");
+    log.textContent = `${source}: ${finalDmg.toLocaleString()} zarba${crit ? " (CRIT!)" : ""}`;
+    if (state.bossHp <= 0) {
+      state.coins += boss.reward;
+      state.bossIndex += 1;
+      const next = getMonster(state.bossIndex);
+      state.bossHp = next.maxHp;
+      log.textContent = `🏆 Boss yengildi! +${boss.reward.toLocaleString()} coin`;
+    }
     render();
-  </script>
+  }
+
+  function rollCase(tier) {
+    const pools = {
+      iron: [1, 2, 3, 4],
+      neon: [2, 3, 4, 5],
+      mythic: [3, 4, 5, 6]
+    };
+    const allowed = pools[tier] || pools.iron;
+    for (let attempt = 0; attempt < 40; attempt++) {
+      const id = 1 + Math.floor(Math.random() * TOTAL_WEAPONS);
+      const w = getWeapon(id);
+      const rIdx = RARITIES.findIndex(r => r.name === w.rarity) + 1;
+      if (allowed.includes(rIdx)) {
+        state.inventory.push(id);
+        return w;
+      }
+    }
+    const fallback = 1 + Math.floor(Math.random() * TOTAL_WEAPONS);
+    state.inventory.push(fallback);
+    return getWeapon(fallback);
+  }
+
+  function openCases(tier, count) {
+    const costs = { iron: 250, neon: 750, mythic: 2500 };
+    const unit = costs[tier] || 250;
+    const totalCost = count === 10 ? Math.round(unit * 8.8) : unit;
+    if (state.coins < totalCost) {
+      alert(`Yetarli coin yoʻq (${totalCost} kerak).`);
+      return;
+    }
+    state.coins -= totalCost;
+    const drops = [];
+    for (let i = 0; i < count; i++) drops.push(rollCase(tier));
+    const res = document.getElementById("caseResult");
+    res.innerHTML = drops.map(w =>
+      `<div class="w-card"><div class="row">${svgBadge(w)}<strong class="r-${w.rarity}">${w.name}</strong></div>
+      <div class="muted">${w.rarity} • ${ELE_ICON[w.element]} ${w.element} • DPS ${w.dps}</div></div>`
+    ).join("");
+    render();
+  }
+
+  function autoBestLoadout() {
+    const unique = [...new Set(state.inventory)];
+    unique.sort((a, b) => getWeapon(b).dps - getWeapon(a).dps);
+    state.loadout = Array.from({ length: LOADOUT_SLOTS }, (_, i) => unique[i] || null);
+    render();
+  }
+
+  function renderArmory() {
+    const q = document.getElementById("armorySearch").value.trim().toLowerCase();
+    const rar = document.getElementById("armoryRarity").value;
+    const list = document.getElementById("armoryList");
+    const items = [];
+    for (let id = 1; id <= TOTAL_WEAPONS && items.length < 36; id++) {
+      const w = getWeapon(id);
+      if (rar && w.rarity !== rar) continue;
+      if (q && !w.name.toLowerCase().includes(q) && String(w.id) !== q) continue;
+      items.push(w);
+    }
+    list.innerHTML = items.map(w =>
+      `<div class="w-card"><div class="row">${svgBadge(w)}<strong class="r-${w.rarity}">${w.name}</strong></div>
+      <div class="muted">${w.rarity} • ${ELE_ICON[w.element]} DPS ${w.dps} • 💰 ${w.value}</div>
+      <div class="row"><button data-take="${w.id}">Olish</button></div></div>`
+    ).join("");
+  }
+
+  function renderMonsters(startBig) {
+    const list = document.getElementById("monsterList");
+    const cards = [];
+    for (let i = 0n; i < 12n; i++) {
+      const m = getMonster(startBig + i);
+      cards.push(`<div class="w-card"><strong>${ELE_ICON[m.element]} ${m.name}</strong>
+        <div class="muted">Seed: ${m.seed.toString()}</div>
+        <div class="muted">HP: ${m.maxHp.toLocaleString()} • Mukofot: ${m.reward.toLocaleString()}</div>
+        <button data-jump="${m.index.toString()}">Jangga oʻtish</button></div>`);
+    }
+    list.innerHTML = cards.join("");
+  }
+
+  // Events
+  document.querySelectorAll(".tabs button").forEach(btn => {
+    btn.addEventListener("click", () => {
+      document.querySelectorAll(".tabs button").forEach(b => b.classList.remove("active"));
+      document.querySelectorAll(".panel").forEach(p => p.classList.remove("active"));
+      btn.classList.add("active");
+      document.getElementById("tab-" + btn.dataset.tab).classList.add("active");
+      if (btn.dataset.tab === "armory") renderArmory();
+      if (btn.dataset.tab === "monsters") renderMonsters(BigInt(state.bossIndex));
+    });
+  });
+
+  document.getElementById("attackBtn").addEventListener("click", () => dealDamage(calcStats().totalDps * 0.35 + state.clickPower, "Click"));
+  document.getElementById("prevBossBtn").addEventListener("click", () => { state.bossIndex = Math.max(1, state.bossIndex - 1); state.bossHp = getMonster(state.bossIndex).maxHp; render(); });
+  document.getElementById("nextBossBtn").addEventListener("click", () => { state.bossIndex += 1; state.bossHp = getMonster(state.bossIndex).maxHp; render(); });
+  document.getElementById("upgradeClickBtn").addEventListener("click", () => {
+    const cost = state.clickPower * 12;
+    if (state.coins < cost) return alert(`Yetarli coin yoʻq (${cost})`);
+    state.coins -= cost; state.clickPower = Math.round(state.clickPower * 1.25 + 10); render();
+  });
+  document.getElementById("autoEquipBtn").addEventListener("click", autoBestLoadout);
+  document.getElementById("autoFillLoadoutBtn").addEventListener("click", autoBestLoadout);
+  document.getElementById("clearLoadoutBtn").addEventListener("click", () => { state.loadout = Array(LOADOUT_SLOTS).fill(null); render(); });
+  document.getElementById("loadoutGrid").addEventListener("click", e => {
+    const idx = e.target.dataset.unslot;
+    if (idx !== undefined) { state.loadout[Number(idx)] = null; render(); }
+  });
+
+  document.getElementById("open1Btn").addEventListener("click", () => openCases(document.getElementById("caseTier").value, 1));
+  document.getElementById("open10Btn").addEventListener("click", () => openCases(document.getElementById("caseTier").value, 10));
+  document.getElementById("quickCase1").addEventListener("click", () => openCases("iron", 1));
+  document.getElementById("quickCase10").addEventListener("click", () => openCases("neon", 10));
+
+  document.getElementById("sellJunkBtn").addEventListener("click", () => {
+    const equipped = new Set(state.loadout.filter(Boolean));
+    let gain = 0;
+    state.inventory = state.inventory.filter(id => {
+      const w = getWeapon(id);
+      if (!equipped.has(id) && (w.rarity === "Common" || w.rarity === "Uncommon")) { gain += w.value; return false; }
+      return true;
+    });
+    state.coins += gain;
+    document.getElementById("battleLog").textContent = `💰 ${gain.toLocaleString()} coin tushdi.`;
+    render();
+  });
+
+  document.getElementById("armoryGoBtn").addEventListener("click", renderArmory);
+  document.getElementById("armoryList").addEventListener("click", e => {
+    const id = Number(e.target.dataset.take);
+    if (!id) return;
+    const w = getWeapon(id);
+    const price = w.value * 2;
+    if (state.coins < price) return alert(`Narxi ${price} coin`);
+    state.coins -= price;
+    state.inventory.push(id);
+    autoBestLoadout();
+  });
+
+  document.getElementById("jumpMonsterBtn").addEventListener("click", () => {
+    const val = BigInt(document.getElementById("monsterSeedInput").value || "111111000001");
+    const idx = val > MONSTER_BASE ? Number(val - MONSTER_BASE) : 1;
+    state.bossIndex = Math.max(1, idx);
+    state.bossHp = getMonster(state.bossIndex).maxHp;
+    renderMonsters(BigInt(state.bossIndex));
+    render();
+  });
+  document.getElementById("monsterList").addEventListener("click", e => {
+    const idx = e.target.dataset.jump;
+    if (!idx) return;
+    state.bossIndex = Number(idx);
+    state.bossHp = getMonster(state.bossIndex).maxHp;
+    document.querySelector('[data-tab="raid"]').click();
+    render();
+  });
+
+  document.getElementById("doPrestigeBtn").addEventListener("click", () => {
+    state.prestige += 1;
+    state.coins = 1200;
+    state.bossIndex = 1;
+    state.bossHp = getMonster(1).maxHp;
+    state.loadout = Array(LOADOUT_SLOTS).fill(null);
+    state.inventory = [1, 2, 3];
+    document.getElementById("saveLog").textContent = `♻️ Prestige #${state.prestige} faollashdi!`;
+    render();
+  });
+  document.getElementById("exportSaveBtn").addEventListener("click", () => {
+    navigator.clipboard?.writeText(localStorage.getItem("arcade_hub_v2_save") || "");
+    document.getElementById("saveLog").textContent = "📋 Save clipboard’ga nusxalandi.";
+  });
+  document.getElementById("resetSaveBtn").addEventListener("click", () => {
+    localStorage.removeItem("arcade_hub_v2_save");
+    state = structuredClone(DEFAULT_STATE);
+    render();
+  });
+
+  setInterval(() => {
+    const dps = calcStats().totalDps;
+    if (dps > 0) dealDamage(Math.max(1, Math.round(dps * 0.25)), "Auto-DPS");
+  }, 1000);
+
+  render();
+})();
+</script>
 </body>
 </html>
